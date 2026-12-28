@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>SWITCHBLOX - Nintendo Switch Edition</title>
+<style>
+  * { box-sizing: border-box; user-select: none; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  body { margin: 0; padding: 0; color: #fff; background: #14366b url('bg.png') no-repeat center center fixed; background-size: cover; overflow: hidden; height: 100vh; display: flex; flex-direction: column; touch-action: none; }
+  .overlay { background: rgba(15, 23, 42, 0.55); flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+  #navbar { background-color: rgba(25, 27, 29, 0.92); height: 60px; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; border-bottom: 2px solid #e60012; }
+  .logo-img { height: 42px; object-fit: contain; }
+  .user-info { display: flex; align-items: center; gap: 12px; }
+  .robux-badge { background: #2b2d30; padding: 6px 14px; border-radius: 15px; font-weight: bold; color: #f5cd30; border: 1px solid #f5cd30; }
+  .btn-nav { background: #393b3d; border: none; color: white; padding: 8px 14px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 14px; }
+  .btn-nav:active { background: #e60012; }
+  .screen { display: none; flex: 1; padding: 20px; overflow-y: auto; flex-direction: column; align-items: center; }
+  .screen.active { display: flex; }
+  .games-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; width: 100%; max-width: 850px; margin-top: 15px; }
+  .game-card { background: rgba(35, 37, 39, 0.95); border-radius: 12px; overflow: hidden; border: 2px solid #393b3d; display: flex; flex-direction: column; box-shadow: 0 4px 15px rgba(0,0,0,0.5); }
+  .game-thumb { height: 110px; display: flex; align-items: center; justify-content: center; font-size: 42px; }
+  .game-details { padding: 14px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+  .game-title { font-weight: bold; font-size: 17px; margin-bottom: 5px; }
+  .game-stats { font-size: 12px; color: #adb5bd; margin-bottom: 12px; }
+  .btn-play { background: #00b06f; color: white; border: none; padding: 10px; width: 100%; border-radius: 6px; font-weight: bold; font-size: 16px; cursor: pointer; }
+  .user-box { background: rgba(35, 37, 39, 0.95); padding: 20px; border-radius: 12px; width: 100%; max-width: 450px; border: 2px solid #393b3d; }
+  .user-list { display: flex; flex-direction: column; gap: 10px; margin: 15px 0; max-height: 180px; overflow-y: auto; }
+  .user-item { display: flex; justify-content: space-between; align-items: center; background: #2c2e30; padding: 10px 15px; border-radius: 6px; }
+  .create-user { display: flex; gap: 8px; margin-top: 10px; }
+  input, select { background: #191b1d; border: 1px solid #555; color: white; padding: 8px; border-radius: 6px; flex: 1; }
+  #game-screen { padding: 10px; justify-content: center; }
+  #hud { width: 100%; max-width: 800px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-weight: bold; background: rgba(25, 27, 29, 0.85); padding: 8px 15px; border-radius: 8px; }
+  canvas { background: #87ceeb; border: 3px solid #ffffff; border-radius: 8px; max-width: 100%; max-height: 58vh; }
+  #touch-controls { display: flex; justify-content: space-between; width: 100%; max-width: 800px; margin-top: 10px; }
+  .t-btn { background: rgba(255, 255, 255, 0.25); border: 2px solid #fff; color: white; padding: 15px 30px; font-size: 18px; border-radius: 10px; font-weight: bold; }
+</style>
+</head>
+<body>
+<div class="overlay">
+  <div id="navbar">
+    <img src="logo.png" alt="SWITCHBLOX" class="logo-img">
+    <div class="user-info">
+      <div class="robux-badge">S$ <span id="nav-robux">0</span></div>
+      <button class="btn-nav" onclick="showScreen('users-screen')">👤 <span id="nav-username">Noob</span></button>
+      <button class="btn-nav" onclick="exitGame()">🏠 Home</button>
+    </div>
+  </div>
+
+  <div id="home-screen" class="screen active">
+    <h2 style="margin: 0 auto; max-width: 850px; width: 100%; text-shadow: 2px 2px 4px #000;">Recommended Experiences</h2>
+    <div class="games-grid">
+      <div class="game-card">
+        <div class="game-thumb" style="background: linear-gradient(135deg, #ff416c, #ff4b2b);">🏃‍♂️🔥</div>
+        <div class="game-details">
+          <div><div class="game-title">Mega Lava Obby 2D</div><div class="game-stats">👍 94% | 👥 1.2K Playing</div></div>
+          <button class="btn-play" onclick="startGame('obby')">▶ Play</button>
+        </div>
+      </div>
+      <div class="game-card">
+        <div class="game-thumb" style="background: linear-gradient(135deg, #f7971e, #ffd200);">💰🪙</div>
+        <div class="game-details">
+          <div><div class="game-title">SwitchBux Simulator</div><div class="game-stats">👍 89% | 👥 850 Playing</div></div>
+          <button class="btn-play" onclick="startGame('coins')">▶ Play</button>
+        </div>
+      </div>
+      <div class="game-card">
+        <div class="game-thumb" style="background: linear-gradient(135deg, #11998e, #38ef7d);">☄️🛡️</div>
+        <div class="game-details">
+          <div><div class="game-title">Survive the Falling Blocks</div><div class="game-stats">👍 91% | 👥 2.4K Playing</div></div>
+          <button class="btn-play" onclick="startGame('survive')">▶ Play</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="users-screen" class="screen">
+    <div class="user-box">
+      <h2 style="margin-top: 0;">Switch Account</h2>
+      <div class="user-list" id="user-list"></div>
+      <hr style="border-color: #393b3d;">
+      <h4>Create New Profile</h4>
+      <div class="create-user">
+        <input type="text" id="new-username" placeholder="Username (e.g. SwitchPro)" maxlength="12">
+        <select id="new-color">
+          <option value="#0066cc">Blue Shirt</option>
+          <option value="#e60012">Switch Red</option>
+          <option value="#009933">Green Shirt</option>
+          <option value="#800080">Purple Shirt</option>
+        </select>
+      </div>
+      <button class="btn-play" style="margin-top: 10px;" onclick="createUser()">+ Create & Select</button>
+    </div>
+  </div>
+
+  <div id="game-screen" class="screen">
+    <div id="hud">
+      <span id="game-title-hud">Game</span>
+      <span id="game-score-hud">Score: 0</span>
+      <button class="btn-nav" style="background: #e60012;" onclick="exitGame()">Leave</button>
+    </div>
+    <canvas id="gameCanvas" width="800" height="350"></canvas>
+    <div id="touch-controls">
+      <div><button class="t-btn" id="btnLeft">◀</button><button class="t-btn" id="btnRight">▶</button></div>
+      <button class="t-btn" id="btnJump">JUMP (B)</button>
+    </div>
+  </div>
+</div>
+<script>
+let users = JSON.parse(localStorage.getItem('switchblox_users')) || new Array(
+  { name: "SwitchNoob", robux: 50, color: "#e60012" },
+  { name: "Guest_666", robux: 0, color: "#0066cc" }
+);
+let currentUserIndex = parseInt(localStorage.getItem('switchblox_current')) || 0;
+
+function saveUsers() {
+  localStorage.setItem('switchblox_users', JSON.stringify(users));
+  localStorage.setItem('switchblox_current', currentUserIndex);
+  updateNavbar();
+}
+
+function updateNavbar() {
+  const u = users.at(currentUserIndex);
+  document.getElementById('nav-username').innerText = u.name;
+  document.getElementById('nav-robux').innerText = u.robux;
+}
+
+function renderUserList() {
+  const list = document.getElementById('user-list');
+  list.innerHTML = '';
+  users.forEach((u, index) => {
+    const div = document.createElement('div');
+    div.className = 'user-item';
+    div.innerHTML = '<div><span style="display:inline-block;width:12px;height:12px;background:' + u.color + ';margin-right:8px;border-radius:2px;"></span><strong>' + u.name + '</strong> <span style="color:#f5cd30;font-size:13px;">(S$ ' + u.robux + ')</span></div><button class="btn-nav" style="background:' + (index === currentUserIndex ? '#00b06f' : '#555') + '" onclick="selectUser(' + index + ')">' + (index === currentUserIndex ? 'Active' : 'Select') + '</button>';
+    list.appendChild(div);
+  });
+}
+
+function selectUser(index) { currentUserIndex = index; saveUsers(); renderUserList(); showScreen('home-screen'); }
+
+function createUser() {
+  const nameInput = document.getElementById('new-username');
+  const name = nameInput.value.trim();
+  if (!name) return alert("Please enter a username!");
+  users.push({ name: name, robux: 10, color: document.getElementById('new-color').value });
+  currentUserIndex = users.length - 1;
+  nameInput.value = '';
+  saveUsers(); renderUserList(); showScreen('home-screen');
+}
+
+function showScreen(screenId) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(screenId).classList.add('active');
+  if (screenId === 'users-screen') renderUserList();
+}
+
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+let activeGame = null, animFrame = null, score = 0, frameCount = 0;
+let platforms = new Array();
+let items = new Array();
+const player = { x: 50, y: 200, w: 24, h: 40, vx: 0, vy: 0, speed: 5, jump: -11, grounded: false };
+const keys = { left: false, right: false, jump: false };
+
+window.addEventListener("keydown", e => {
+  if (e.code === "ArrowLeft" || e.code === "KeyA") keys.left = true;
+  if (e.code === "ArrowRight" || e.code === "KeyD") keys.right = true;
+  if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") keys.jump = true;
+});
+window.addEventListener("keyup", e => {
+  if (e.code === "ArrowLeft" || e.code === "KeyA") keys.left = false;
+  if (e.code === "ArrowRight" || e.code === "KeyD") keys.right = false;
+  if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") keys.jump = false;
+});
+
+function setupTouch() {
+  const bL = document.getElementById("btnLeft");
+  const bR = document.getElementById("btnRight");
+  const bJ = document.getElementById("btnJump");
+  bL.addEventListener("touchstart", e => { e.preventDefault(); keys.left = true; });
+  bL.addEventListener("touchend", e => { e.preventDefault(); keys.left = false; });
+  bR.addEventListener("touchstart", e => { e.preventDefault(); keys.right = true; });
+  bR.addEventListener("touchend", e => { e.preventDefault(); keys.right = false; });
+  bJ.addEventListener("touchstart", e => { e.preventDefault(); keys.jump = true; });
+  bJ.addEventListener("touchend", e => { e.preventDefault(); keys.jump = false; });
+}
+setupTouch();
+
+function checkGamepad() {
+  const gamepads = navigator.getGamepads ? navigator.getGamepads() : new Array();
+  const gp = gamepads.at(0);
+  if (gp) {
+    keys.left = gp.axes.at(0) < -0.3 || (gp.buttons.at(14) && gp.buttons.at(14).pressed);
+    keys.right = gp.axes.at(0) > 0.3 || (gp.buttons.at(15) && gp.buttons.at(15).pressed);
+    keys.jump = (gp.buttons.at(0) && gp.buttons.at(0).pressed) || (gp.buttons.at(1) && gp.buttons.at(1).pressed);
+  }
+}
+
+function startGame(gameType) {
+  activeGame = gameType; score = 0; frameCount = 0;
+  player.x = 50; player.y = 200; player.vx = 0; player.vy = 0;
+  items = new Array();
+  showScreen('game-screen');
+  if (gameType === 'obby') {
+    document.getElementById('game-title-hud').innerText = "Mega Lava Obby 2D";
+    platforms = new Array(
+      { x: 0, y: 300, w: 180, h: 50, type: "normal" },
+      { x: 180, y: 320, w: 100, h: 30, type: "lava" },
+      { x: 280, y: 260, w: 120, h: 20, type: "normal" },
+      { x: 450, y: 210, w: 120, h: 20, type: "normal" },
+      { x: 280, y: 320, w: 370, h: 30, type: "lava" },
+      { x: 650, y: 170, w: 150, h: 180, type: "goal" }
+    );
+  } else if (gameType === 'coins') {
+    document.getElementById('game-title-hud').innerText = "SwitchBux Simulator";
+    platforms = new Array({ x: 0, y: 310, w: 800, h: 40, type: "normal" });
+  } else if (gameType === 'survive') {
+    document.getElementById('game-title-hud').innerText = "Survive the Falling Blocks";
+    platforms = new Array({ x: 0, y: 310, w: 800, h: 40, type: "normal" });
+  }
+  if (animFrame) cancelAnimationFrame(animFrame);
+  gameLoop();
+}
+
+function exitGame() { activeGame = null; if (animFrame) cancelAnimationFrame(animFrame); saveUsers(); showScreen('home-screen'); }
+
+function addRobux(amount) { users.at(currentUserIndex).robux += amount; updateNavbar(); }
+
+function updateGame() {
+  checkGamepad(); frameCount++;
+  if (keys.left) player.vx = -player.speed;
+  else if (keys.right) player.vx = player.speed;
+  else player.vx = 0;
+
+  if (keys.jump && player.grounded) { player.vy = player.jump; player.grounded = false; }
+  player.vy += 0.5; player.x += player.vx; player.y += player.vy; player.grounded = false;
+
+  if (player.x < 0) player.x = 0;
+  if (player.x + player.w > canvas.width) player.x = canvas.width - player.w;
+
+  for (let p of platforms) {
+    if (player.x < p.x + p.w && player.x + player.w > p.x && player.y < p.y + p.h && player.y + player.h > p.y) {
+      if (p.type === "lava") { player.x = 50; player.y = 200; player.vy = 0; return; }
+      if (p.type === "goal") { score++; addRobux(10); player.x = 50; player.y = 200; player.vy = 0; return; }
+      if (player.vy > 0 && player.y + player.h - player.vy <= p.y) { player.y = p.y - player.h; player.vy = 0; player.grounded = true; }
+    }
+  }
+
+  if (activeGame === 'obby') {
+    document.getElementById('game-score-hud').innerText = "Completed: " + score + " (+10 S$)";
+    if (player.y > canvas.height) { player.x = 50; player.y = 200; }
+  } else if (activeGame === 'coins') {
+    document.getElementById('game-score-hud').innerText = "Collected: " + score;
+    if (frameCount % 45 === 0) items.push({ x: Math.random() * (canvas.width - 20), y: -20, size: 18, speed: 3 + Math.random() * 2 });
+    for (let i = items.length - 1; i >= 0; i--) {
+      let item = items.at(i);
+      item.y += item.speed;
+      if (player.x < item.x + item.size && player.x + player.w > item.x && player.y < item.y + item.size && player.y + player.h > item.y) {
+        score++; addRobux(1); items.splice(i, 1);
+      } else if (item.y > canvas.height) items.splice(i, 1);
+    }
+  } else if (activeGame === 'survive') {
+    if (frameCount % 60 === 0) score++;
+    document.getElementById('game-score-hud').innerText = "Time: " + score + "s";
+    if (frameCount % 25 === 0) items.push({ x: Math.random() * (canvas.width - 25), y: -25, size: 25, speed: 4 + (score * 0.1) });
+    for (let i = items.length - 1; i >= 0; i--) {
+      let item = items.at(i);
+      item.y += item.speed;
+      if (player.x < item.x + item.size && player.x + player.w > item.x && player.y < item.y + item.size && player.y + player.h > item.y) {
+        const reward = Math.floor(score / 5);
+        addRobux(reward);
+        alert("OOF! You got crushed! Survived " + score + "s and earned " + reward + " S$");
+        items = new Array(); score = 0; player.x = 380; break;
+      } else if (items.y > canvas.height) items.splice(i, 1);
+    }
+  }
+}
+
+function drawGame() {
+  ctx.fillStyle = activeGame === 'obby' ? "#4facfe" : (activeGame === 'coins' ? "#87ceeb" : "#2c3e50");
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  for (let p of platforms) {
+    ctx.fillStyle = p.type === "normal" ? "#7f8c8d" : (p.type === "lava" ? "#ff2a2a" : "#2ecc71");
+    ctx.fillRect(p.x, p.y, p.w, p.h);
+  }
+
+  for (let item of items) {
+    if (activeGame === 'coins') {
+      ctx.fillStyle = "#f5cd30"; ctx.beginPath(); ctx.arc(item.x + 9, item.y + 9, 9, 0, Math.PI * 2); ctx.fill();
+    } else if (activeGame === 'survive') {
+      ctx.fillStyle = "#e74c3c"; ctx.fillRect(item.x, item.y, item.size, item.size);
+    }
+  }
+
+  const u = users.at(currentUserIndex);
+  ctx.fillStyle = "#f5cd30"; ctx.fillRect(player.x + 4, player.y, 16, 12);
+  ctx.fillStyle = u.color; ctx.fillRect(player.x, player.y + 12, 24, 16);
+  ctx.fillStyle = "#4b974b"; ctx.fillRect(player.x + 2, player.y + 28, 20, 12);
+  ctx.fillStyle = "white"; ctx.font = "bold 12px Arial"; ctx.textAlign = "center";
+  ctx.fillText(u.name, player.x + 12, player.y - 6);
+}
+
+function gameLoop() {
+  if (!activeGame) return;
+  updateGame(); drawGame();
+  animFrame = requestAnimationFrame(gameLoop);
+}
+
+updateNavbar();
+</script>
+</body>
+</html>
